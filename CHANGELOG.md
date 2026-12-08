@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.3 — 2026-12-08
+
+- Gardar o concello do panel nos axustes mediante o IPC de Noctalia.
+- Resolver o nome a partir do código INE e descartar respostas dun concello anterior cando cambia a selección.
+
 ## 1.3.2 — 2026-11-04
 
 - Resiliencia no arranque en paralelo con Fast Boot:

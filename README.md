@@ -37,7 +37,7 @@ ao contido ata un máximo de 980 píxeles lóxicos (adaptado e calibrado para pa
       * **Caixa de busca de ancho completo**: Campo de entrada con foco automático inmediato (`focus = true`), atallo rápido <kbd>Esc</kbd> e botón de peche visible.
       * **Filtros por provincia e reconto dinámico**: Fila independente con pestanas rápidas (*Todas*, *A Coruña*, *Lugo*, *Ourense*, *Pontevedra*) e reconto en tempo real de resultados (ex: *313 concellos*).
       * **Grella a 3 columnas amplas**: Disposición espazosa a 3 columnas (ou 2 en pantallas máis estreitas) deseñada para acomodar con total folgura nomes compostos e longos (ex: *Barco de Valdeorras (O)*, *Xunqueira de Espadanedo*, *Pobra do Caramiñal (A)*), amosando nome destacado en negriña, provincia, código INE e marca de verificación (✓) no municipio activo.
-      * **Desprazamento vertical fluído**: Listaxe con altura fixa calibrada (`height = 280`), filtrado insensible a maiúsculas/tiles e persistencia inmediata en `settings.toml` mediante `set_concello.py`.
+      * **Desprazamento vertical fluído**: Listaxe con altura fixa calibrada (`height = 280`), filtrado insensible a maiúsculas e tiles e persistencia do código INE mediante o IPC de Noctalia.
     * Bloque central con 5 tarxetas métricas homoxéneas:
       * **Horarios solares**: Orto (amencer) e Ocaso (solpor) calculados astronomicamente polas coordenadas exactas do municipio.
       * **Vento actual**: Frecha vectorial de orientación real de compás (`↑`, `↗`, `→`, `↘`, `↓`, `↙`, `←`, `↖`), velocidade instantánea en km/h e descrición oficial no *tooltip*.
@@ -197,8 +197,6 @@ meteogalicia/
 ├── shared.luau            # Mapeo de códigos MeteoGalicia, xerador de gráfico SVG e utilidades
 ├── forecast.luau          # Datas locais e validación protexida das respostas de predición
 ├── i18n.luau              # Selección de lingua e acceso aos catálogos de tradución
-├── scripts/
-│   └── set_concello.py    # Script auxiliar para persistir a selección de concello en settings.toml
 ├── translations/          # Internacionalización (gl-ES.json en galego, en.json en inglés)
 ├── tests/forecast_test.luau # Probas de regresión de datas e respostas da API
 └── LICENSE                # Licenza MIT

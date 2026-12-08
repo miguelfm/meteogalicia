@@ -155,4 +155,28 @@ equal(service.i18n.error(service.values.weather_error), "Could not fetch the dai
 service.config.language = "gl"
 service.i18n.refresh()
 equal(service.i18n.error(service.values.weather_error), "Non se puido obter a predición diaria (503)")
+
+local picker = host("en", "en", "panel", true)
+local savedArgv
+picker.env.noctalia.runAsync = function(argv)
+    savedArgv = argv
+    return true
+end
+picker.env.onSelectConcello(15036)
+equal(savedArgv[1], "noctalia")
+equal(savedArgv[2], "msg")
+equal(savedArgv[3], "config-set")
+equal(savedArgv[4], 'plugin_settings."miguelfm/meteogalicia".concello_id')
+equal(savedArgv[5], "15036")
+equal(picker.values.concello_id, nil)
+
+local changing = host("en", "en", "service", false)
+equal(changing.requests[1].request.url:find("idConcello=15035", 1, true) ~= nil, true)
+changing.config.concello_id = 15036
+changing.env.onConfigChanged()
+equal(#changing.requests, 1)
+changing.requests[1].callback({ ok = false, status = 503 })
+equal(changing.values.weather_error, nil)
+equal(#changing.requests, 2)
+equal(changing.requests[2].request.url:find("idConcello=15036", 1, true) ~= nil, true)
 print("i18n: " .. checks .. " checks passed (automatic/forced locales, panel, bar, SVG, errors and live switching)")

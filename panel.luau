@@ -347,7 +347,7 @@ function onConcelloSearchSubmit(_text: string?)
     local matches = filterConcellos()
     if #matches > 0 then
         local first = matches[1]
-        onSelectConcello(first.id, first.name)
+        onSelectConcello(first.id)
     end
 end
 
@@ -376,14 +376,21 @@ function onSelectProvincePontevedra()
     render()
 end
 
-function onSelectConcello(cId: number, cName: string)
-    noctalia.state.set("concello_id", tostring(cId))
-    noctalia.state.set("concello_name", cName)
-    local cmd = string.format("python3 ~/.config/noctalia/plugins/meteogalicia/scripts/set_concello.py %d %q", cId, cName)
-    noctalia.runAsync(cmd)
+function onSelectConcello(cId: number)
+    local function saveError()
+        noctalia.notifyError("MeteoGalicia", i18n.tr("error.save_concello", "Non se puido gardar o concello."))
+    end
+    local launched = noctalia.runAsync({
+        "noctalia", "msg", "config-set", 'plugin_settings."miguelfm/meteogalicia".concello_id', tostring(cId),
+    }, function(result)
+        if result.exitCode ~= 0 then saveError() end
+    end)
+    if not launched then
+        saveError()
+        return
+    end
     isSearchingConcello = false
     isShowingAirQualityDetail = false
-    noctalia.state.set("weather_request_refresh", true)
     render()
 end
 
@@ -1086,7 +1093,7 @@ render = function()
 
     if isSearchingConcello then
         local matches = filterConcellos()
-        local curConcelloId = (weather and weather.concelloId) or tonumber(noctalia.state.get("concello_id")) or 15035
+        local curConcelloId = tonumber(noctalia.getConfig("concello_id")) or 15035
 
         -- Fila 1: Caixa de busca principal de largo completo
         local searchInputRow = ui.row({ gap = 12, align = "center" }, {
@@ -1183,7 +1190,7 @@ render = function()
                 flexGrow = 1,
                 tooltip = string.format(tr("ui.municipality_tooltip"), c.name, c.province, c.id),
                 onClick = function()
-                    onSelectConcello(c.id, c.name)
+                    onSelectConcello(c.id)
                 end,
             }, {
                 ui.column({ gap = 3, align = "start", flexGrow = 1 }, {

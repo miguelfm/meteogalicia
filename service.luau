@@ -26,11 +26,9 @@ local function scheduleRetry()
 end
 
 local function getConfig()
-    local stateId = noctalia.state.get("concello_id")
-    local concelloId = tonumber(stateId) or tonumber(noctalia.getConfig("concello_id")) or 15035
+    local concelloId = tonumber(noctalia.getConfig("concello_id")) or 15035
     local cInfo = concellosMap[concelloId]
-    local stateName = noctalia.state.get("concello_name")
-    local concelloName = tostring(stateName or noctalia.getConfig("concello_name") or (cInfo and cInfo.name) or "Fene")
+    local concelloName = if cInfo then cInfo.name else tostring(noctalia.getConfig("concello_name") or concelloId)
     local refreshMinutes = tonumber(noctalia.getConfig("refresh_minutes")) or 30
     if refreshMinutes < 5 then refreshMinutes = 5 end
     return concelloId, concelloName, refreshMinutes
@@ -47,6 +45,17 @@ local function poll()
         noctalia.setUpdateInterval(refreshMinutes * 60 * 1000)
     end
 
+    -- If Settings changed during the request, start the latest selection as
+    -- soon as the old request reaches a checkpoint.
+    local function restartForNewConcello()
+        local selectedId = getConfig()
+        if selectedId == concelloId then return false end
+        inFlight = false
+        retryCount = 0
+        poll()
+        return true
+    end
+
     local headers = {
         "apikey: " .. shared.API_KEY,
         "Accept: application/json",
@@ -61,6 +70,7 @@ local function poll()
         method = "GET",
         headers = headers,
     }, function(dailyRes)
+        if restartForNewConcello() then return end
         if not dailyRes or not dailyRes.ok or dailyRes.status ~= 200 then
             inFlight = false
             noctalia.state.set("weather_loading", false)
@@ -96,6 +106,7 @@ local function poll()
             method = "GET",
             headers = headers,
         }, function(hourlyRes)
+            if restartForNewConcello() then return end
             if not hourlyRes or not hourlyRes.ok or hourlyRes.status ~= 200 then
                 inFlight = false
                 noctalia.state.set("weather_loading", false)
@@ -427,6 +438,7 @@ local function poll()
                 end
 
                 local finishPayload = function(humidityVal: number?, stationName: string?, airQualityData: any?, airStations: any?)
+                    if restartForNewConcello() then return end
                     inFlight = false
                     retryCount = 0
                     local _, _, refreshMinutes = getConfig()
@@ -600,14 +612,6 @@ end
 noctalia.state.watch("weather_request_refresh", function(value)
     if value == true then
         noctalia.state.set("weather_request_refresh", false)
-        retryCount = 0
-        poll()
-    end
-end)
-
--- Rexistrar cambio de concello desde o buscador do panel
-noctalia.state.watch("concello_id", function(value)
-    if value ~= nil then
         retryCount = 0
         poll()
     end
